@@ -30,9 +30,9 @@ YM2203 / YM2608特有のオクターブ（Block）跨ぎにおける周波数の
 | :--- | :--- | :--- | :--- | :--- |
 | **`MODEC`** | ステップ数 ≥ 128 | 減算カウンタループ | **約100〜300** *(※)*<br>*(約0.025〜0.075ms)* | 全音符（192tick）等のロングポルタメント想定。1tickあたりの商が小さいため減算ループが最速となる。 |
 | **`MODE8`** | ステップ数 < 128 かつ 分子 < 256 | 8bit シフト除算 | **約350**<br>*(約0.088ms)* | 変化量が小さい場合の中速・省クロック処理。 |
-| **`MODE13`** | ステップ数 < 128 かつ 分子 ≥ 256 | 13bit シフト除算 | **約580**<br>*(約0.145ms)* | 短い音符での大跳躍に対応。全8オクターブをオーバーフローなしでカバー（オリジナル版は11bit幅の `MODE11`：約520ステート）。 |
+| **`MODE13`** | ステップ数 < 128 かつ 分子 ≥ 256 | 13bit シフト除算 | **約580**<br>*(約0.145ms)* | 短い音符での大跳躍に対応。全8オクターブをオーバーフローなしでカバー（オリジナル版は11bit幅の `MODE11`：**約520ステート**）。 |
 
-*(※) 全音符（192tick）で全8オクターブ横断（変化量 約4800）を行う極限ケースでも `4800 ÷ 192 = 25ループ`（約725ステート／約0.181ms）に収まります。*
+*(※) 全音符（192tick）で全8オクターブ横断（変化量 約4800）を行う極限ケースでは `4800 ÷ 192 = 25ループ`（約800ステート／約0.2ms）になります。*
 
 ---
 
@@ -45,7 +45,7 @@ YM2203 / YM2608特有のオクターブ（Block）跨ぎにおける周波数の
 | :--- | :--- | :--- | :--- | :--- |
 | **大規模テーブル引き** | **極めて軽い** | **最速（数十ステート）** | **膨大**（数KB〜10KB超） | 速度・精度ともに優秀だがメモリ消費が大きく、当時のゲーム環境ではグラフィック等の領域を圧迫する。 |
 | **固定小数点加算**<br>*(16.8bit / 24bit)* | **重い（除算あり）**<br>*(約900〜1,400ステート)* | **高速・一定**<br>*(約100〜150ステート)* | **小**<br>*(約250〜350バイト)* | 発音開始時に除算が必要。割り切れない音長では丸め誤差への対処が必要となる場合がある。F-Numberを直接補間する実装では、Block跨ぎ時の傾き補正が課題となる。 |
-| **本ルーチン**<br>*(ブレゼンハム＋3段階除算)* | **軽い（除算なし）**<br>*(約280〜410ステート)* | **高速〜中速**<br>*(約100〜580ステート)* | **小（テーブル不要）**<br>*(313バイト)* | 初期化時の除算を必要とせず、省メモリで高い着地精度（実測0〜+1）を実現。Block跨ぎ時は実測に基づく閾値制御を行う。|
+| **本ルーチン**<br>*(ブレゼンハム＋3段階除算)* | **軽い（除算なし）**<br>*(約280〜410ステート)* | **高速〜中速**<br>*(約100〜580ステート)* | **小（テーブル不要）**<br>*(301バイト)* | 初期化時の除算を必要とせず、省メモリで高い着地精度（実測0〜+1）を実現。Block跨ぎ時は実測に基づく閾値制御を行う。|
 
 ---
 
@@ -102,7 +102,7 @@ Originally developed for NEC PC-8801 sound drivers, this Z80 assembly routine ac
 * **Bresenham-Style Error Accumulation:** Carries over division remainders per tick, guaranteeing a natural landing accuracy within **0 to +1** of the target F-Number even on non-divisible note lengths without forced final-step overrides.
 * **Hysteresis Block Switching:** Prevents pitch chattering across octave (Block) boundaries using empirically calibrated thresholds (`1236` -> `618` upward, `584` -> `1168` downward).
 * **3-Stage Adaptive Division & Spike-Free Initialization:** Avoids heavy division spikes at key-on (`SUB25` takes only **~280–410 states**), and dynamically switches between subtraction loop (`MODEC`), 8-bit shift (`MODE8`), and 13-bit shift (`MODE13`) per tick to balance CPU load (**~100–580 states/tick** for the division core, or **~0.025–0.145 ms @ 4MHz**).
-* **Compact Footprint:** Requires **zero lookup tables** and uses only **313 bytes** of code.
+* **Compact Footprint:** Requires **zero lookup tables** and uses only **301 bytes** of code.
 
 *(Note: Includes both the refactored generic sample with external driver stubs and the original hardware-tested assembly dump featuring the faster 11-bit `MODE11`.)*
 
