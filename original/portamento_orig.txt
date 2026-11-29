@@ -147,131 +147,121 @@
 0806 DD3424     INC  (IX+36)
 0809 DD5E21     LD   E,(IX+33)
 080C CB7B       BIT  7,E
-080E 2811       JR   Z,PO3
+080E 280E       JR   Z,PO3
                
                MODEC:
-0810 1600       LD   D,0
-0812 010000     LD   BC,0
-0815 B7         OR   A
+0810 AF         XOR  A
+0811 57         LD   D,A
+0812 01FF00     LD   BC,0FFH
                CLOOP:
+0815 0C         INC  C
 0816 ED52       SBC  HL,DE
-0818 3803       JR   C,PO2
-081A 0C         INC  C
-081B 18F9       JR   CLOOP
-               PO2:
-081D 19         ADD  HL,DE
-081E 7D         LD   A,L
-081F 181D       JR   PO4
+0818 30FB       JR   NC,CLOOP
+081A 19         ADD  HL,DE
+081B 7D         LD   A,L
+081C 181D       JR   PO4
                
                PO3:
-0821 7C         LD   A,H
-0822 B7         OR   A
-0823 2006       JR   NZ,MODE11
+081E 7C         LD   A,H
+081F B7         OR   A
+0820 2006       JR   NZ,MODE11
                MODE8:
-0825 0608       LD   B,8
-0827 65         LD   H,L
-0828 6F         LD   L,A
-0829 1807       JR   PDIV
+0822 0608       LD   B,8
+0824 65         LD   H,L
+0825 6F         LD   L,A
+0826 1807       JR   PDIV
                MODE11:
-082B 060B       LD   B,11
+0828 060B       LD   B,11
+082A 29         ADD  HL,HL
+082B 29         ADD  HL,HL
+082C 29         ADD  HL,HL
 082D 29         ADD  HL,HL
 082E 29         ADD  HL,HL
-082F 29         ADD  HL,HL
-0830 29         ADD  HL,HL
-0831 29         ADD  HL,HL
                PDIV:
-0832 AF         XOR  A
+082F AF         XOR  A
                PLOOP:
-0833 29         ADD  HL,HL
-0834 17         RLA
-0835 BB         CP   E
-0836 3802       JR   C,PNEXT
+0830 29         ADD  HL,HL
+0831 17         RLA
+0832 BB         CP   E
+0833 3802       JR   C,PNEXT
                PSUB:
-0838 93         SUB  E
-0839 2C         INC  L
+0835 93         SUB  E
+0836 2C         INC  L
                PNEXT:
-083A 10F7       DJNZ PLOOP
-083C 44         LD   B,H
-083D 4D         LD   C,L
+0837 10F7       DJNZ PLOOP
+0839 44         LD   B,H
+083A 4D         LD   C,L
                
                PO4:
-083E DD7729     LD   (IX+41),A
-0841 DD6625     LD   H,(IX+37)
-0844 DD6E26     LD   L,(IX+38)
-0847 DDCB2B4E   BIT  1,(IX+43)
-084B 2838       JR   Z,PDOWN
+083B DD7729     LD   (IX+41),A
+083E DD6625     LD   H,(IX+37)
+0841 DD6E26     LD   L,(IX+38)
+0844 DDCB2B4E   BIT  1,(IX+43)
+0848 2838       JR   Z,PDOWN
                
                PUP:
-084D 09         ADD  HL,BC
-084E 4C         LD   C,H
-084F E5         PUSH HL
-0850 7C         LD   A,H
-0851 E607       AND  7
-0853 67         LD   H,A
-0854 11D404     LD   DE,1236
-0857 B7         OR   A
-0858 ED52       SBC  HL,DE
-085A 301C       JR   NC,PU1
-085C E1         POP  HL
+084A 09         ADD  HL,BC
+084B 4C         LD   C,H
+084C E5         PUSH HL
+084D 7C         LD   A,H
+084E E607       AND  7
+0850 67         LD   H,A
+0851 11D404     LD   DE,1236
+0854 B7         OR   A
+0855 ED52       SBC  HL,DE
+0857 301C       JR   NC,PU1
+0859 E1         POP  HL
                
                PKEYON:
-085D DD7425     LD   (IX+37),H
-0860 DD7526     LD   (IX+38),L
-0863 EB         EX   DE,HL
-0864 3EA4       LD   A,0A4H
-0866 218B00     LD   HL,PLAYC
-0869 86         ADD  A,(HL)
-086A 4F         LD   C,A
-086B 7A         LD   A,D
-086C CD21DD     CALL FMOUT
-086F 3EA0       LD   A,0A0H
-0871 86         ADD  A,(HL)
-0872 4F         LD   C,A
-0873 7B         LD   A,E
-0874 CD21DD     CALL FMOUT
-0877 C9         RET
+085A DD7425     LD   (IX+37),H
+085D DD7526     LD   (IX+38),L
+0860 EB         EX   DE,HL
+0861 3EA4       LD   A,0A4H
+0863 218B00     LD   HL,PLAYC
+0866 86         ADD  A,(HL)
+0867 4F         LD   C,A
+0868 7A         LD   A,D
+0869 CD21DD     CALL FMOUT
+086C 3EA0       LD   A,0A0H
+086E 86         ADD  A,(HL)
+086F 4F         LD   C,A
+0870 7B         LD   A,E
+0871 CD21DD     CALL FMOUT
+0874 C9         RET
                
                PU1:
-0878 EB         EX   DE,HL
-0879 79         LD   A,C
-087A E638       AND  56
-087C C60A       ADD  A,10      ;Block + 1
-087E 67         LD   H,A
-087F 2E6A       LD   L,106     ;FNum 618
-0881 19         ADD  HL,DE
-0882 F1         POP  AF
-0883 18D8       JR   PKEYON
+0875 EB         EX   DE,HL
+0876 79         LD   A,C
+0877 E638       AND  56
+0879 C60A       ADD  A,10      ;Block + 1
+087B 67         LD   H,A
+087C 2E6A       LD   L,106     ;FNum 618
+087E 19         ADD  HL,DE
+087F F1         POP  AF
+0880 18D8       JR   PKEYON
                
                PDOWN:
-0885 B7         OR   A
-0886 ED42       SBC  HL,BC
-0888 4C         LD   C,H
-0889 E5         PUSH HL
-088A 7C         LD   A,H
-088B E607       AND  7
-088D 67         LD   H,A
-088E 114802     LD   DE,584
-0891 B7         OR   A
-0892 ED52       SBC  HL,DE
-0894 3803       JR   C,PD1
-0896 E1         POP  HL
-0897 18C4       JR   PKEYON
+0882 B7         OR   A
+0883 ED42       SBC  HL,BC
+0885 4C         LD   C,H
+0886 E5         PUSH HL
+0887 7C         LD   A,H
+0888 E607       AND  7
+088A 67         LD   H,A
+088B 114802     LD   DE,584
+088E B7         OR   A
+088F ED52       SBC  HL,DE
+0891 3803       JR   C,PD1
+0893 E1         POP  HL
+0894 18C4       JR   PKEYON
                
                PD1:
-0899 7C         LD   A,H
-089A 2F         CPL
-089B 57         LD   D,A
-089C 7D         LD   A,L
-089D 2F         CPL
-089E 5F         LD   E,A
-089F 13         INC  DE
-               
-08A0 79         LD   A,C
-08A1 E638       AND  56
-08A3 D604       SUB  4         ;Block - 1
-08A5 67         LD   H,A
-08A6 2E90       LD   L,144     ;FNum 1168
-08A8 B7         OR   A
-08A9 ED52       SBC  HL,DE
-08AB F1         POP  AF
-08AC 18AF       JR   PKEYON
+0896 EB         EX   DE,HL
+0897 79         LD   A,C
+0898 E638       AND  56
+089A D604       SUB  4         ;Block - 1
+089C 67         LD   H,A
+089D 2E90       LD   L,144     ;FNum 1168
+089F 19         ADD  HL,DE
+08A0 F1         POP  AF
+08A1 18B7       JR   PKEYON
